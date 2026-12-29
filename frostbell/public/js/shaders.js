@@ -109,7 +109,7 @@ void main(){
   vec3 gN=N; float dist=length(cam-vP);
   #ifdef TEXN
   mat3 TB=frame(N,vP,vU);
-  #if defined(ARCH) && defined(HQ) && defined(TEXR)
+  #if defined(SNOWMIX) && defined(HQ) && defined(TEXR)
   if(dist<14.){ /* relief: march the scanned height so joints really recess */
     vec3 vt=vec3(dot(TB[0],V),dot(TB[1],V),max(dot(TB[2],V),.25)); float fd=1.-smoothstep(8.,14.,dist);
     vec2 st=vt.xy/vt.z*.022*fd/8.; float h=1.; float t=texture2D(tR,u).b; vec2 g1=dFdx(vU),g2=dFdy(vU);
@@ -164,7 +164,7 @@ void main(){
   E=flood(1,vP,L); c+=lit(N,V,L,dif,f0,a,E*M.b);
   #ifdef THIN
   /* wing membrane: light from behind soaks through, reddened by blood */
-  vec3 thr=pow(alb,vec3(.6))*vec3(1.,.36,.22); c+=thr*(max(-dot(N,moonD),0.)*moonE*M.r+max(-dot(N,L0),0.)*E0+max(-dot(N,L),0.)*E*M.b)*.20*D.a;
+  vec3 thr=pow(alb,vec3(.6))*vec3(1.,.50,.38); c+=thr*(max(-dot(N,moonD),0.)*moonE*M.r+max(-dot(N,L0),0.)*E0+max(-dot(N,L),0.)*E*M.b)*.17*D.a;
   #endif
   for(int i=0;i<3;i++){ vec3 d=pl[i].xyz-vP; float r2=dot(d,d), k=r2/(pl[i].w*pl[i].w); if(k<1.){ float w=1.-k*k; c+=lit(N,V,d/sqrt(r2),dif,f0,a,pc[i]*w*w/(r2+.04)); } }
   c+=dif*lm*ao;
@@ -229,7 +229,7 @@ SH.puffVertexShader = `precision highp float; attribute vec3 position; attribute
 void main(){ vec3 R=vec3(view[0][0],view[1][0],view[2][0]), U=vec3(view[0][1],view[1][1],view[2][1]); vec2 c=ppar.xy; q=c; float s=sin(ppar.w), o=cos(ppar.w); vec2 r=vec2(c.x*o-c.y*s,c.x*s+c.y*o)*abs(ppar.z);
   col=pcol; k=vec2(ppar.w,sign(ppar.z)); vP=position; gl_Position=viewProjection*vec4(position+R*r.x+U*r.y,1.); }`;
 SH.puffFragmentShader = `precision highp float; varying vec2 q; varying vec4 col; varying vec2 k; varying vec3 vP; uniform sampler2D tP;
-void main(){ float r=length(q); float a=smoothstep(1.,.1,r); if(k.y>0.){ float n=texture2D(tP,q*.32+vec2(k.x*.37,k.x*.71)).r; a*=smoothstep(.18,.85,n+a*.35); } else a*=a;
+void main(){ float r=length(q); float a=smoothstep(1.,.1,r); if(k.y>0.){ float n=texture2D(tP,q*.32+vec2(k.x*.37,k.x*.71)).r; a*=smoothstep(.30,.95,n+a*.38); } else a*=a;
   a*=abs(col.a); gl_FragColor=vec4(col.rgb*a, col.a<0.?0.:a); }`;
 
 /* flood beams */
